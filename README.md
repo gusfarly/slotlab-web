@@ -7,6 +7,7 @@ Web de presentación del mando Slot Lab Evo, servida con GitHub Pages en https:/
 - `index.html`: la página completa (estilos y código dentro, sin dependencias salvo las fuentes de Google).
 - `img/logo.png`, `img/icono-512.png`: icono de la app (logo, favicon y vista previa al compartir).
 - `img/mando-portada.jpg`: foto principal del mando (**pendiente**). Mientras no exista, la portada enseña un hueco con el nombre del archivo.
+- `privacidad.html`: política de privacidad de las apps (la pide Google Play: https://slotlab-evo.globalgamesstudios.com/privacidad.html).
 - `.nojekyll`: para que GitHub Pages sirva los archivos tal cual.
 - `CNAME`: dominio propio (`slotlab-evo.globalgamesstudios.com`).
 
