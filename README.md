@@ -17,4 +17,4 @@ Web de presentación del mando Slot Lab Evo, servida con GitHub Pages en https:/
 
 ## Descargas
 
-Los botones enlazan a `apps/SlotLabController.apk` y `apps/SlotLabControl.exe` del repo público de firmware (nombre fijo, no cambian entre versiones); se publican desde `publicar/apps/` del repo del firmware.
+Los botones enlazan a `apps/SlotLabController.apk` y `apps/SlotLabControl.zip` (lleva dentro el .exe) del repo público de firmware (nombre fijo, no cambian entre versiones); se publican desde `publicar/apps/` del repo del firmware.
