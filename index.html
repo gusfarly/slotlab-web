@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slot Lab Evo</title>
+<meta name="description" content="Slot Lab Evo: mando electrónico de slot con más de 3.000 curvas y curvas personalizadas, compensación de las caídas de tensión, registro de vueltas, telemetría y apps para móvil y PC.">
+<meta name="theme-color" content="#121212">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Slot Lab Evo">
+<meta property="og:description" content="Más de 3.000 curvas, compensa las caídas de tensión y lo ves todo en el móvil.">
+<meta property="og:image" content="img/icono-512.png">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/icono-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Colores de la app (lib/theme/app_colors.dart): siempre oscuro, como la app */
+:root{color-scheme:dark;
+  --bg:#121212;--card:#1e1e1e;--alt:#2a2a2a;--azul:#1a1a2e;--azul2:#2a2a3a;
+  --ink:#ededed;--suave:#9a9a9a;--rojo:#ff4444;--verde:#44ff88;--ambar:#ffaa00;--borde:#2c2c2c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Roboto,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:900}
+h1{font-size:clamp(44px,7vw,76px);letter-spacing:-.01em}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 1em;max-width:64ch}
+a{color:inherit}
+.num{font-family:"Roboto Mono",ui-monospace,monospace}
+.band{padding-block:clamp(44px,6vw,88px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.azul{background:var(--azul)}
+.sub{color:var(--suave);font-size:19px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;font-weight:700;text-decoration:none;border:2px solid #444}
+.btn.lleno{background:var(--rojo);border-color:var(--rojo);color:#fff}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
+
+/* Degradado del cuentarrevoluciones del icono, y bandera de cuadros */
+.gauge{height:8px;background:linear-gradient(90deg,#4cff7a,#b9d23a 35%,#ffaa00 60%,#ff7a1a 78%,#ff4444)}
+.cuadros{display:inline-block;width:60px;height:24px;border-radius:4px;background:
+  conic-gradient(#fff 25%,#15151c 0 50%,#fff 0 75%,#15151c 0) 0 0/12px 12px;vertical-align:middle}
+
+/* Navegación */
+nav{position:sticky;top:0;z-index:10;background:rgba(18,18,18,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--borde)}
+nav .in{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;text-decoration:none;flex:none}
+.logo img{width:36px;height:36px;border-radius:9px}
+.logo b{color:var(--rojo)}
+nav .links{display:flex;gap:18px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav .links a{flex:none;text-decoration:none;font-weight:500;color:#bdbdbd;padding:10px 0}
+nav .links a:hover{color:#fff}
+
+/* Portada */
+.hero{background:radial-gradient(ellipse at 70% 30%,#2a2a40 0,#1a1a2e 45%,#121212 100%)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1 b{color:var(--rojo)}
+.hero .in.sola{display:block}
+.hero .resumen{font-size:clamp(20px,2.2vw,25px);font-weight:500;margin-bottom:.6em}
+.hero .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(32px,5vw,56px)}
+.cifras div{background:rgba(30,30,30,.85);border:1px solid var(--borde);border-radius:14px;padding:18px 16px}
+.cifras b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Roboto Mono",monospace;color:#fff}
+.cifras b small{font-size:.5em;color:var(--rojo);margin-left:3px}
+.cifras span{color:var(--suave);font-size:15px}
+
+/* Huecos de foto: se sustituyen solos si la imagen existe en img/ */
+.foto{border-radius:16px;overflow:hidden;background:var(--card);aspect-ratio:4/3;display:grid;place-items:center}
+.foto.vacia{border:2px dashed #3a3a46}
+.foto .aviso{text-align:center;padding:16px;color:var(--suave);font-size:15px;line-height:1.35}
+.foto .aviso strong{display:block;color:#cfcfcf;font-size:16px;margin-bottom:4px}
+.foto .aviso code{font-size:13px;opacity:.75}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto .marco{width:70px;height:70px;border-radius:16px;margin:0 auto 10px;opacity:.5}
+
+/* Bloques */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.lista{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.lista li{padding-left:24px;position:relative}
+.lista li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:50%;background:var(--rojo)}
+.panel{background:var(--card);border:1px solid var(--borde);border-radius:16px;padding:18px}
+.panel svg{width:100%;height:260px;display:block}
+.panel .pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--suave);margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #444;background:var(--alt);color:var(--ink);font:500 16px Roboto,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo);color:#fff}
+
+/* Demo de curvas */
+.nota{font-size:15px;color:var(--suave)}
+.comparar{display:grid;gap:22px;padding:26px}
+.comparar div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.comparar span{color:var(--suave)}
+.comparar b{font-size:clamp(28px,3.4vw,40px);line-height:1}
+.comparar .evo b{color:var(--rojo)}
+.comparar i{grid-column:1/-1;display:block;height:12px;min-width:8px;border-radius:6px;background:#555}
+.comparar .evo i{background:linear-gradient(90deg,#4cff7a,#ffaa00 55%,#ff4444)}
+
+/* Tarjetas */
+.rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.tarjeta{background:var(--card);border:1px solid var(--borde);border-radius:16px;padding:22px}
+.tarjeta .ico{width:44px;height:44px;border-radius:12px;background:rgba(255,68,68,.14);color:var(--rojo);display:grid;place-items:center;margin-bottom:12px}
+.tarjeta .ico svg{width:24px;height:24px}
+.tarjeta p{margin:0;color:var(--suave);font-size:16px}
+
+.sim{background:var(--card);border:1px solid var(--borde);border-radius:18px;padding:16px}
+.sim-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sim-cab span{font-weight:700}.sim-cab b{font-size:24px}.sim-cab em{font-style:normal;font-size:13px;color:#121212;background:var(--verde);border-radius:10px;padding:1px 8px}
+.sim svg{width:100%;height:190px;display:block}
+.sim-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--suave);margin:4px 0 10px}
+.sim-ley span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+.sim-lista{display:grid;gap:4px}
+.sim-lista div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--alt)}
+.sim-lista div.mejor{outline:1px solid var(--verde)}
+.sim-lista i{display:block;height:6px;border-radius:3px;background:#44aaff}
+.sim-lista div.mejor i{background:var(--verde)}
+
+.movil{background:#000;border-radius:30px;padding:9px;box-shadow:0 0 0 2px #333}
+.m-pant{background:var(--bg);border-radius:22px;padding:10px 10px 0;display:grid;gap:7px;font-size:12px;overflow:hidden}
+.m-barra{display:flex;justify-content:space-between;color:var(--suave);font-size:11px;padding:0 6px}
+.m-cab{display:flex;gap:8px;align-items:center}.m-cab img{width:28px;height:28px;border-radius:7px}
+.m-cab b{display:block;font-size:14px}.m-cab small{color:var(--verde);font-size:11px}
+.m-grande,.m-dato{background:var(--card);border-radius:12px;padding:8px 10px}
+.m-grande span,.m-dato span{display:block;color:var(--suave);font-size:11px}
+.m-grande b{font-size:30px;line-height:1.1}.m-grande small{font-size:14px;color:var(--rojo)}
+.m-grande i{display:block;height:6px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,#4cff7a,#ffaa00 60%,#ff4444)}
+.m-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.m-dato b{font-size:15px}
+.m-nav{display:flex;justify-content:space-around;background:var(--card);margin:2px -10px 0;padding:9px 4px;color:var(--suave);font-size:11px}
+.m-nav .on{color:var(--rojo);font-weight:700}
+.pc{background:var(--card);border:1px solid #333;border-radius:10px;overflow:hidden}
+.pc-tit{display:flex;gap:6px;align-items:center;background:#2a2a2a;padding:7px 10px;font-size:12px;color:var(--suave)}
+.pc-tit i{width:9px;height:9px;border-radius:50%;background:#555}.pc-tit span{margin-left:6px}
+.pc-cuerpo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.4fr)}
+.pc-lado{background:#181818;padding:8px;display:grid;gap:4px;align-content:start;font-size:11px}
+.pc-lado div{display:flex;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:5px;color:var(--suave)}
+.pc-lado div.on{background:rgba(255,68,68,.15);color:#fff}
+.pc-main{padding:8px 10px}
+.pc-tabs{display:flex;gap:12px;font-size:11px;color:var(--suave);border-bottom:1px solid #333;padding-bottom:5px;margin-bottom:4px}
+.pc-tabs .on{color:#fff;font-weight:700;box-shadow:0 2px 0 var(--rojo)}
+.pc svg{width:100%;height:130px;display:block}
+.pc .sim-ley{margin:2px 0 0;font-size:11px}
+
+/* Modo carrera */
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.paso{background:var(--azul2);border-radius:14px;padding:18px}
+.paso b{display:block;font-size:18px;margin-bottom:4px}
+.paso p{margin:0;font-size:16px;color:#c4c4cc}
+.carriles{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.carriles span{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:700 20px "Roboto Mono",monospace;background:var(--azul2);color:var(--suave)}
+.carriles span.ya{background:#3a3a4e;color:#fff}
+.carriles span.ahora{background:var(--rojo);color:#fff}
+
+/* Especificaciones */
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin:24px 0 0}
+.specs div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--borde)}
+.specs dt{font-weight:500}
+.specs dd{margin:0;color:var(--suave)}
+
+/* Descargas */
+.descargas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.desc{background:var(--card);border:1px solid var(--borde);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.desc p{color:var(--suave);font-size:16px;margin:0;flex:1}
+.desc .btn{align-self:flex-start;margin-top:8px}
+.desc .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+
+footer{background:#0c0c0c;color:var(--suave);font-size:15px}
+footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+@media (max-width:900px){
+  .hero .in,.dos{grid-template-columns:minmax(0,1fr)}
+  .rejilla,.descargas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .specs{grid-template-columns:minmax(0,1fr)}
+  nav .links{display:none}
+}
+@media (max-width:560px){
+  .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rejilla,.descargas,.pasos{grid-template-columns:minmax(0,1fr)}
+  .specs div{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Secciones">
+  <div class="in">
+    <a class="logo" href="#inicio"><img src="img/logo.png" alt="">Slot Lab <b>Evo</b></a>
+    <div class="links">
+      <a href="#curvas">Curvas</a>
+      <a href="#tension">Tensión</a>
+      <a href="#mando">El mando</a>
+      <a href="#vueltas">Vueltas</a>
+      <a href="#carrera">Carrera</a>
+      <a href="#pole">Pole</a>
+      <a href="#apps">Apps</a>
+      <a href="#descargas">Descargas</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ PORTADA ============ -->
+<header id="inicio" class="band hero">
+  <div class="in">
+    <div>
+      <h1>Slot Lab <b>Evo</b></h1>
+      <p class="resumen">Más de 3.000 curvas, compensa las caídas de tensión y lo ves todo en el móvil.</p>
+      <p class="sub">Un mando electrónico pensado para el piloto de club, y para el que rueda en su pista de casa.</p>
+      <div class="acciones">
+        <a class="btn lleno" href="#curvas">Ver las curvas</a>
+        <a class="btn" href="#descargas">Descargar las apps</a>
+      </div>
+    </div>
+    <div class="foto vacia" data-src="img/mando-portada.jpg" data-txt="Foto principal del mando"></div>
+  </div>
+  <div class="in sola">
+    <div class="cifras">
+      <div><b>+3.000</b><span>curvas, y curvas personalizadas</span></div>
+      <div><b>1000<small>/s</small></b><span>lecturas por segundo</span></div>
+      <div><b>0-200<small>ms</small></b><span>de antispin</span></div>
+      <div><b>2</b><span>apps: móvil y PC</span></div>
+    </div>
+  </div>
+</header>
+<div class="gauge" aria-hidden="true"></div>
+
+<!-- ============ CURVAS ============ -->
+<section id="curvas" class="band">
+  <div class="in dos">
+    <div>
+      <h2>Más de 3.000 curvas, y curvas personalizadas</h2>
+      <p class="sub">Más de 3.000 curvas de distintos tipos, para que cada piloto encuentre la suya.</p>
+      <p>Da igual si te gusta un coche dócil, uno que empuje desde el primer momento o algo entre medias. Y si ninguna te convence, en la app puedes crear curvas personalizadas.</p>
+      <p>En la app ves siempre la curva que lleva el mando en ese momento, también si la has cambiado con la rueda.</p>
+    </div>
+    <div class="panel comparar">
+      <div class="evo"><span>Curvas de distintos tipos</span><b class="num">+3.000</b><i style="width:100%"></i></div>
+      <div class="evo"><span>Y en la app, curvas</span><b>personalizadas</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TENSIÓN ============ -->
+<section id="tension" class="band azul">
+  <div class="in dos">
+    <div>
+      <h2>Si la tensión cae, el mando la recupera</h2>
+      <p class="sub">Las caídas de tensión pueden venir de muchos sitios, y con ellas el coche pierde fuerza.</p>
+      <p>El mando vigila la tensión todo el rato. Si hay una caída, la recupera para que el coche siga recibiendo una tensión estable.</p>
+      <ul class="lista">
+        <li>No hay que ajustar nada, va solo.</li>
+        <li>Si la tensión de la pista cambia de un día a otro, el mando la vuelve a medir.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="chips" role="group" aria-label="Comparar">
+        <button type="button" id="t-con" aria-pressed="true">Slot Lab Evo</button>
+        <button type="button" id="t-sin" aria-pressed="false">Sin compensar</button>
+      </div>
+      <svg id="g-tension" role="img" aria-label="Tensión a la salida del mando durante una vuelta"></svg>
+      <div class="pie"><span>Una vuelta, de ejemplo (no son medidas)</span><span id="g-pie"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EL MANDO ============ -->
+<section id="mando" class="band">
+  <div class="in">
+    <h2>Lo que lleva el mando</h2>
+    <div class="rejilla" id="rejilla"></div>
+  </div>
+</section>
+
+<!-- ============ RUEDA ============ -->
+<section class="band azul">
+  <div class="in">
+    <h2>Ajustes sin sacar el móvil</h2>
+    <div class="dos" style="align-items:start">
+      <p>Con la rueda cambias el freno, la potencia mínima, el nivel de la curva y el antispin. Cada toque de rueda suena, así sabes lo que estás tocando sin mirar.</p>
+      <p>Tú decides qué ajustes salen al girar, en qué orden y hacia qué lado sube cada uno. Los cambios se guardan cuando sueltas el gatillo, nunca con el coche andando.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VUELTAS Y TELEMETRÍA ============ -->
+<section id="vueltas" class="band">
+  <div class="in dos">
+    <div>
+      <h2>Cada vuelta, apuntada</h2>
+      <p>El mando apunta solo cada vuelta que das: el tiempo y cómo has llevado el gatillo. No hace falta tener el móvil conectado; cuando acabas, las descargas y las comparas.</p>
+      <p>Si llevas el móvil conectado, ves en directo la potencia, el freno, la tensión y el consumo. Con el PC, mucho más fino: mil datos por segundo.</p>
+    </div>
+    <div class="sim" aria-label="Imagen simulada de una vuelta en la app">
+      <div class="sim-cab"><span>Vuelta 7</span><b class="num">14,982 s</b><em>Mejor vuelta</em></div>
+      <svg id="g-vuelta" role="img" aria-label="Gatillo, freno y tensión durante una vuelta de 15 segundos"></svg>
+      <div class="sim-ley"><span style="--c:#ff4444">Gatillo</span><span style="--c:#ffaa00">Freno</span><span style="--c:#44ff88">Tensión</span></div>
+      <div class="sim-lista" id="sim-lista"></div>
+      <p class="nota" style="margin:8px 0 0">Imagen simulada</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODO CARRERA ============ -->
+<section id="carrera" class="band azul">
+  <div class="in">
+    <h2>Cada carril con su curva</h2>
+    <p class="sub">En el modo carrera le dices en la app qué carriles vas a correr, en qué orden y por cuál sales. Luego ya no necesitas el móvil.</p>
+    <div class="pasos">
+      <div class="paso"><b>Antes de salir</b><p>Le pones una curva a cada carril, o una para todos.</p></div>
+      <div class="paso"><b>Cambio de carril</b><p>Desenchufas, enchufas en el siguiente y el mando pone la curva de ese carril.</p></div>
+      <div class="paso"><b>Pitidos</b><p>Te pita en qué manga vas. La 1 es la del carril de salida.</p></div>
+    </div>
+    <div class="carriles" aria-label="Ejemplo: tercera manga de seis">
+      <span class="ya">5</span><span class="ya">7</span><span class="ahora">8</span><span>6</span><span>4</span><span>2</span>
+    </div>
+    <p class="nota" style="margin-top:10px">Ejemplo: tercera manga de seis, saliendo por el carril 5.</p>
+  </div>
+</section>
+
+<!-- ============ POLE ============ -->
+<section id="pole" class="band">
+  <div class="in">
+    <h2>Nuevo modo pole</h2>
+    <p class="sub">Ajústalo para conseguir tu mejor vuelta.</p>
+  </div>
+</section>
+
+<!-- ============ APPS ============ -->
+<section id="apps" class="band azul">
+  <div class="in dos">
+    <div>
+      <h2>En el móvil y en el PC</h2>
+      <p>Con la app del móvil configuras todo el mando, ves la curva que lleva, descargas las vueltas y preparas el modo carrera y el pole. La configuración de cada mando la puedes mirar aunque esté apagado.</p>
+      <p>La app de PC es para mirar con lupa cómo usas el gatillo y cómo va el coche vuelta a vuelta. Puedes tener el móvil y el PC conectados a la vez.</p>
+      <p>En la app puedes dibujar tu circuito y dividirlo por sectores, para saber en qué parte de la pista pierdes el tiempo.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:14px;align-items:end">
+      <div class="movil" aria-label="Imagen simulada de la app móvil">
+        <div class="m-pant">
+          <div class="m-barra"><span class="num">9:41</span><span>●●●</span></div>
+          <div class="m-cab"><img src="img/logo.png" alt=""><div><b>Slot Lab Evo</b><small>● Conectado</small></div></div>
+          <div class="m-grande"><span>Potencia</span><b class="num">78<small>%</small></b><i style="width:78%"></i></div>
+          <div class="m-fila">
+            <div class="m-dato"><span>Tensión</span><b class="num">12,1 V</b></div>
+            <div class="m-dato"><span>Consumo</span><b class="num">0,42 A</b></div>
+          </div>
+          <div class="m-fila">
+            <div class="m-dato"><span>Freno</span><b class="num">100 %</b></div>
+            <div class="m-dato"><span>Antispin</span><b class="num">35 ms</b></div>
+          </div>
+          <div class="m-dato m-ancho"><span>Curva</span><b>Mi curva de club</b></div>
+          <div class="m-dato m-ancho"><span>Mejor vuelta</span><b class="num" style="color:var(--verde)">14,982 s</b></div>
+          <div class="m-nav"><span class="on">Inicio</span><span>Curvas</span><span>Vueltas</span><span>Ajustes</span></div>
+        </div>
+      </div>
+      <div class="pc" aria-label="Imagen simulada de la app de PC">
+        <div class="pc-tit"><i></i><i></i><i></i><span>slotLab Control</span></div>
+        <div class="pc-cuerpo">
+          <div class="pc-lado" id="pc-lado"></div>
+          <div class="pc-main">
+            <div class="pc-tabs"><span class="on">Vuelta</span><span>Gatillo</span><span>Comparar</span></div>
+            <svg id="g-pc" role="img" aria-label="Gatillo de dos vueltas comparadas"></svg>
+            <div class="sim-ley"><span style="--c:#ff4444">Vuelta 7</span><span style="--c:#44aaff">Vuelta 6</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="nota" style="grid-column:1/-1;text-align:right;margin:0">Imágenes simuladas</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLAVE Y ACTUALIZACIONES ============ -->
+<section class="band">
+  <div class="in dos">
+    <div>
+      <h2>Con clave y al día</h2>
+      <p>Le pones un PIN y nadie más puede tocar la configuración de tu mando, ni ver sus datos.</p>
+      <p>Cuando sacamos una versión nueva, la app te avisa, te cuenta qué cambia y la instala por Bluetooth. El mando solo acepta versiones nuestras.</p>
+    </div>
+    <div class="panel" style="display:grid;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span>Versión del mando</span><span class="num">build 29</span></div>
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--verde)"><span>Hay una versión nueva</span><span class="num">build 30</span></div>
+      <a class="btn lleno" href="#descargas" style="justify-self:start" tabindex="-1" aria-hidden="true">Ver e instalar</a>
+      <span class="nota">Así lo avisa la app (ejemplo)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESPECIFICACIONES ============ -->
+<section id="especificaciones" class="band azul">
+  <div class="in">
+    <h2>Especificaciones</h2>
+    <dl class="specs" id="specs"></dl>
+  </div>
+</section>
+
+<!-- ============ DESCARGAS ============ -->
+<section id="descargas" class="band">
+  <div class="in">
+    <h2>Descargas</h2>
+    <p class="sub">Hasta que estén en las tiendas, las apps se descargan desde aquí. El mando se actualiza desde las propias apps.</p>
+    <div class="descargas">
+      <div class="desc">
+        <h3>App móvil (Android)</h3>
+        <p>Para instalarla tendrás que permitir en el teléfono las apps de fuera de Google Play.</p>
+        <a class="btn lleno" href="#descargas" aria-disabled="true">Próximamente</a>
+      </div>
+      <div class="desc">
+        <h3>App de PC (Windows)</h3>
+        <p>Es un solo archivo: lo descargas y lo abres, no hay que instalar nada.</p>
+        <a class="btn lleno" href="#descargas" aria-disabled="true">Próximamente</a>
+      </div>
+      <div class="desc">
+        <h3>Google Play</h3>
+        <p>Cuando la subamos a Google Play podrás actualizarla desde allí sin perder lo que tengas configurado.</p>
+        <a class="btn" href="#descargas" aria-disabled="true">Próximamente</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="in">
+    <span><span class="cuadros" aria-hidden="true"></span>&nbsp; © 2026 Global Games Studios · Slot Lab Evo</span>
+    <span>¿Dudas? Escríbenos a <a href="mailto:info@globalgamesstudios.com">info@globalgamesstudios.com</a></span>
+  </div>
+</footer>
+
+<script>
+{
+  /* ---------- Huecos de foto ----------
+     Cada .foto con data-src enseña el nombre del archivo que espera.
+     Si la imagen existe en img/, se pone en su sitio. */
+  for (const f of document.querySelectorAll('.foto[data-src]')) {
+    const src = f.dataset.src, txt = f.dataset.txt;
+    f.innerHTML = `<div class="aviso"><svg class="marco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/></svg><strong>${txt}</strong><code>${src}</code></div>`;
+    const im = new Image();
+    im.alt = txt;
+    im.onload = () => { f.classList.remove('vacia'); f.innerHTML = ''; f.appendChild(im); };
+    im.src = src;
+  }
+
+
+  /* ---------- Lo que lleva el mando ---------- */
+  const ico = {
+    freno: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    rampa: '<path d="M3 20h18M5 18L19 5"/>',
+    gatillo: '<path d="M7 4h7a3 3 0 0 1 3 3v3l-3 2v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-7L7 10z"/>',
+    bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
+    sonido: '<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'
+  };
+  const cosas = [
+    ['freno', 'Freno', 'Fijo o dinámico (empieza fuerte y luego afloja), de 0 a 100 %.'],
+    ['rampa', 'Antispin', 'Si el coche patina al salir de las curvas, hace que la potencia suba más despacio. Se regula de 0 a 200 ms.'],
+    ['gatillo', 'Gatillo sin contacto', 'No roza, así que no se gasta. Lo calibras tú y eliges dónde empieza a andar el coche y dónde va a fondo.'],
+    ['bt', 'Bluetooth', 'Se conecta con el móvil y con el PC, los dos a la vez si quieres.'],
+    ['sonido', 'Pitidos', 'Te avisa de cada ajuste y de cada cambio de carril, para no tener que mirar.']
+  ];
+  document.getElementById('rejilla').innerHTML = cosas.map(([i, t, d]) =>
+    `<div class="tarjeta"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg></div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  /* ---------- Especificaciones ---------- */
+  const specs = [
+    ['Curvas', 'Más de 3.000, y curvas personalizadas desde la app'],
+    ['Control del motor', '1000 lecturas por segundo'],
+    ['Caídas de tensión', 'Compensación automática'],
+    ['Freno', 'Fijo o dinámico, 0 a 100 %'],
+    ['Antispin', 'Regulable por tiempo, de 0 a 200 ms con precisión de 1 ms'],
+    ['Gatillo', 'Sin contacto, calibrable, inicio y tope ajustables'],
+    ['Ajuste en el mando', 'Rueda con pulsador y pitidos personalizables'],
+    ['Vueltas', 'Se apuntan solas en el mando'],
+    ['Conexión', 'Bluetooth, móvil y PC a la vez'],
+    ['Seguridad', 'Clave PIN'],
+    ['Actualizaciones', 'Desde las apps, por Bluetooth'],
+    ['Apps', 'Android y Windows']
+  ];
+  document.getElementById('specs').innerHTML = specs.map(([a, b]) =>
+    `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+
+
+  /* ---------- Vuelta simulada (15 s) ---------- */
+  const tramos = [[1.8,100],[.45,0],[1.3,55],[2,100],[.35,0],[1.5,45],[.8,80],[.3,8],[1.3,60],[2.4,100],[.4,0],[1.4,50],[.98,100]];
+  const muestras = [];
+  { let t = 0, prev = 30;
+    for (const [d, v] of tramos) {
+      for (let k = 0; k < d * 20; k++) {
+        const r = Math.min(1, k / 3);
+        muestras.push([t + k / 20, prev + (v - prev) * r + (v > 0 && v < 100 ? Math.sin((t + k / 20) * 9) * 3 : 0)]);
+      }
+      t += d; prev = v;
+    } }
+  const svgV = document.getElementById('g-vuelta');
+  const dibujaV = () => {
+    const w = svgV.clientWidth || 500, h = 190, m = {l: 6, r: 6, t: 8, b: 20};
+    const X = t => m.l + t / 15 * (w - m.l - m.r), Y = v => m.t + (100 - v) / 100 * (h - m.t - m.b);
+    let fr = '', ej = '';
+    for (const [t, v] of muestras) if (v < 4) fr += `<rect x="${X(t).toFixed(1)}" y="${Y(100)}" width="${(X(.05) - X(0) + .6).toFixed(1)}" height="${Y(0) - Y(100)}" fill="#ffaa00" fill-opacity=".3"/>`;
+    for (let s = 0; s <= 15; s += 5) ej += `<text x="${X(s)}" y="${h - 4}" font-size="12" fill="#8a8a8a" text-anchor="${s ? (s === 15 ? 'end' : 'middle') : 'start'}">${s} s</text>`;
+    const gat = muestras.map(([t, v], i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(Math.max(0, Math.min(100, v))).toFixed(1)).join('');
+    const ten = muestras.map(([t], i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(88 + Math.sin(t * 2.3) * .6).toFixed(1)).join('');
+    svgV.innerHTML = fr + ej + `<path d="${ten}" fill="none" stroke="#44ff88" stroke-width="2"/><path d="${gat}" fill="none" stroke="#ff4444" stroke-width="2.5" stroke-linejoin="round"/>`;
+  };
+  const roV = new ResizeObserver(dibujaV); roV.observe(svgV);
+  const vueltas = [[5, 15.214], [6, 15.071], [7, 14.982], [8, 15.126]];
+  document.getElementById('sim-lista').innerHTML = vueltas.map(([n, t]) =>
+    `<div class="${n === 7 ? 'mejor' : ''}"><span>Vuelta ${n}</span><i style="width:${Math.round(100 - (t - 14.982) * 300)}%"></i><b class="num">${t.toFixed(3).replace('.', ',')}</b></div>`).join('');
+
+
+  /* ---------- Captura simulada de la app de PC ---------- */
+  const lado = [[5, '15,214'], [6, '15,071'], [7, '14,982'], [8, '15,126'], [9, '15,308']];
+  document.getElementById('pc-lado').innerHTML = lado.map(([n, t]) =>
+    `<div class="${n === 7 ? 'on' : ''}"><span>V${n}</span><span class="num">${t}</span></div>`).join('');
+  const svgP = document.getElementById('g-pc');
+  const dibujaP = () => {
+    const w = svgP.clientWidth || 400, h = 130, m = {l: 2, r: 2, t: 6, b: 6};
+    const X = t => m.l + t / 15 * (w - m.l - m.r), Y = v => m.t + (100 - v) / 100 * (h - m.t - m.b);
+    const traza = (dt, osc) => muestras.map(([t, v], i) => (i ? 'L' : 'M') + X(Math.min(15, t + dt)).toFixed(1) + ' ' +
+      Y(Math.max(0, Math.min(100, v + (v > 0 && v < 100 ? Math.sin(t * 5 + osc) * 4 : 0)))).toFixed(1)).join('');
+    let rej = '';
+    for (const p of [25, 50, 75]) rej += `<line x1="0" x2="${w}" y1="${Y(p)}" y2="${Y(p)}" stroke="#2f2f2f"/>`;
+    svgP.innerHTML = rej + `<path d="${traza(.09, 2)}" fill="none" stroke="#44aaff" stroke-width="1.5" opacity=".8"/>` +
+      `<path d="${traza(0, 0)}" fill="none" stroke="#ff4444" stroke-width="1.8"/>`;
+  };
+  const roP = new ResizeObserver(dibujaP); roP.observe(svgP);
+
+  /* ---------- Gráfica de tensión (ilustrativa) ---------- */
+  const svgT = document.getElementById('g-tension');
+  let conComp = true;
+  // Tensión sin compensar a lo largo de una vuelta (ilustrativa): caídas puntuales
+  const sinComp = Array.from({length: 121}, (_, i) => {
+    const x = i / 120;
+    return 100 - 9 * Math.exp(-((x - .2) ** 2) / .003) - 12 * Math.exp(-((x - .52) ** 2) / .005)
+               - 8 * Math.exp(-((x - .82) ** 2) / .002);
+  });
+  const dibujaT = () => {
+    const w = svgT.clientWidth || 500, h = 260, m = {l: 8, r: 8, t: 30, b: 14};
+    const X = i => m.l + i / 120 * (w - m.l - m.r);
+    const Y = v => m.t + (100 - v) / 15 * (h - m.t - m.b);
+    const linea = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+    const sal = conComp ? sinComp.map(() => 100) : sinComp;
+    svgT.innerHTML =
+      `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(100)}" y2="${Y(100)}" stroke="#888" stroke-dasharray="4 5"/>` +
+      `<text x="${m.l}" y="${Y(100) - 12}" font-size="14" fill="#9a9a9a">Tensión de la pista</text>` +
+      (conComp ? `<path d="${linea(sinComp)}" fill="none" stroke="#555" stroke-width="2"/>` +
+                 `<text x="${X(52)}" y="${Y(Math.min(...sinComp)) + 22}" font-size="14" fill="#7a7a7a" text-anchor="middle">Sin compensar</text>` : '') +
+      `<path d="${linea(sal)}" fill="none" stroke="${conComp ? '#ff4444' : '#ffaa00'}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<text x="${w - m.r}" y="${Y(sal[112]) - 12}" font-size="15" font-weight="700" fill="${conComp ? '#ff4444' : '#ffaa00'}" text-anchor="end">Lo que sale del mando</text>`;
+    document.getElementById('g-pie').textContent = conComp ? 'Se mantiene estable' : 'Con caídas de tensión';
+  };
+  const tCon = document.getElementById('t-con'), tSin = document.getElementById('t-sin');
+  const ponT = v => { conComp = v; tCon.setAttribute('aria-pressed', v); tSin.setAttribute('aria-pressed', !v); dibujaT(); };
+  tCon.onclick = () => ponT(true);
+  tSin.onclick = () => ponT(false);
+  const roT = new ResizeObserver(dibujaT); roT.observe(svgT);
+
+}
+</script>
+</body>
+</html>
