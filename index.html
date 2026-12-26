@@ -165,6 +165,7 @@ nav .links a:hover{color:#fff}
 .desc p{color:var(--suave);font-size:16px;margin:0;flex:1}
 .desc .btn{align-self:flex-start;margin-top:8px}
 .desc .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.desc p.aviso{flex:0;font-size:14px;border-left:3px solid var(--borde);padding-left:10px}
 
 footer{background:#0c0c0c;color:var(--suave);font-size:15px}
 footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
@@ -409,7 +410,8 @@ footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;al
       <div class="desc">
         <h3>App de PC (Windows)</h3>
         <p>Es un solo archivo: lo descargas y lo abres, no hay que instalar nada.</p>
-        <a class="btn lleno" href="#descargas" aria-disabled="true">Próximamente</a>
+        <p class="aviso">Si al abrirlo Windows muestra «Windows protegió su PC», pulsa <b>Más información</b> y después <b>Ejecutar de todas formas</b>. Sale con los programas nuevos descargados de internet mientras Windows aún no los conoce; la app no tiene nada raro.</p>
+        <a class="btn lleno" href="https://bitbucket.org/gusfarly/slotcontrollerfirmware/raw/master/apps/SlotLabControl.exe" download>Descargar para Windows</a>
       </div>
       <div class="desc">
         <h3>Google Play</h3>
