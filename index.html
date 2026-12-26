@@ -166,6 +166,9 @@ nav .links a:hover{color:#fff}
 .desc .btn{align-self:flex-start;margin-top:8px}
 .desc .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 .desc p.aviso{flex:0;font-size:14px;border-left:3px solid var(--borde);padding-left:10px}
+.desc details{font-size:15px;color:var(--suave)}
+.desc summary{cursor:pointer;color:var(--ink);font-weight:500}
+.desc details ol{margin:.5em 0 0;padding-left:1.3em}
 
 footer{background:#0c0c0c;color:var(--suave);font-size:15px}
 footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
@@ -414,9 +417,19 @@ footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;al
         <a class="btn lleno" href="https://bitbucket.org/gusfarly/slotcontrollerfirmware/raw/master/apps/SlotLabControl.zip" download>Descargar para Windows</a>
       </div>
       <div class="desc">
-        <h3>Google Play</h3>
-        <p>Cuando la subamos a Google Play podrás actualizarla desde allí sin perder lo que tengas configurado.</p>
-        <a class="btn" href="#descargas" aria-disabled="true">Próximamente</a>
+        <h3>Google Play (prueba)</h3>
+        <p>Antes de abrirla a todos la estamos probando en Google Play. Si quieres probarla, apúntate con el correo de tu cuenta de Google y te avisamos cuando te hayamos añadido. Desde Play se actualiza sola y no pierdes lo que tengas configurado.</p>
+        <details>
+          <summary>¿Qué correo pongo?</summary>
+          <p>El de la cuenta de Google con la que usas Play Store en tu móvil. Para verlo:</p>
+          <ol>
+            <li>Abre <b>Play Store</b> en el móvil.</li>
+            <li>Toca tu foto o tu inicial, arriba a la derecha.</li>
+            <li>Debajo de tu nombre aparece el correo (termina casi siempre en @gmail.com).</li>
+          </ol>
+          <p>Si tienes varias cuentas en el móvil, pon la que esté seleccionada en Play Store: es con la que instalarás la app.</p>
+        </details>
+        <a class="btn" href="https://forms.gle/EWJRewPVHLqAevHL6" target="_blank" rel="noopener">Apuntarme a la prueba</a>
       </div>
     </div>
   </div>
