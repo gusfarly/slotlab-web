@@ -13,4 +13,8 @@ Web de presentación del mando Slot Lab Evo, servida con GitHub Pages en https:/
 ## Pendiente
 
 - Foto de portada (`img/mando-portada.jpg`, formato 4:3).
-- Enlace de descarga de la app Android (ahora «Próximamente»). La app de PC ya enlaza a `apps/SlotLabControl.exe` del repo público de firmware (nombre fijo, no cambia entre versiones).
+- Enlace de Google Play (ahora «Próximamente»).
+
+## Descargas
+
+Los botones enlazan a `apps/SlotLabController.apk` y `apps/SlotLabControl.exe` del repo público de firmware (nombre fijo, no cambian entre versiones); se publican desde `publicar/apps/` del repo del firmware.
